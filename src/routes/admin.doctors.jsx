@@ -4,10 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { fmtAFN } from "@/lib/constants";
+import { fmtAFN, translateSpecialty, translateStatus } from "@/lib/constants";
 import { Check, X } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/admin/doctors")({ component: AdminDoctors });
 function AdminDoctors() {
+    const { t } = useLanguage();
     const qc = useQueryClient();
     const { data } = useQuery({
         queryKey: ["admin-docs"],
@@ -25,22 +27,22 @@ function AdminDoctors() {
         const { error } = await supabase.from("doctors").update({ status }).eq("id", id);
         if (error)
             return toast.error(error.message);
-        toast.success(`Doctor ${status}`);
+        toast.success(`${t("doctor")} ${translateStatus(status, t)}`);
         qc.invalidateQueries({ queryKey: ["admin-docs"] });
     };
     const pending = (data ?? []).filter((d) => d.status === "pending");
     const others = (data ?? []).filter((d) => d.status !== "pending");
     return (<div className="space-y-6">
-      <div><h1 className="text-3xl font-bold tracking-tight">Doctor Approvals</h1><p className="text-muted-foreground">Review and approve doctor accounts.</p></div>
+      <div><h1 className="text-3xl font-bold tracking-tight">{t("doctor_approvals")}</h1><p className="text-muted-foreground">{t("review_approve_doctor_accounts")}</p></div>
       <section>
-        <h2 className="mb-2 text-lg font-semibold">Pending ({pending.length})</h2>
+        <h2 className="mb-2 text-lg font-semibold">{t("pending")} ({pending.length})</h2>
         <div className="space-y-3">
-          {pending.length === 0 && <p className="text-sm text-muted-foreground">No pending doctors.</p>}
+          {pending.length === 0 && <p className="text-sm text-muted-foreground">{t("no_pending_doctors")}</p>}
           {pending.map((d) => <DocRow key={d.id} d={d} onApprove={() => setStatus(d.id, "approved")} onReject={() => setStatus(d.id, "rejected")}/>)}
         </div>
       </section>
       <section>
-        <h2 className="mb-2 text-lg font-semibold">All Doctors</h2>
+        <h2 className="mb-2 text-lg font-semibold">{t("all_doctors")}</h2>
         <div className="space-y-3">
           {others.map((d) => <DocRow key={d.id} d={d}/>)}
         </div>
@@ -48,15 +50,16 @@ function AdminDoctors() {
     </div>);
 }
 function DocRow({ d, onApprove, onReject }) {
+    const { t } = useLanguage();
     return (<Card><CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <div className="font-semibold">Dr. {d.profile?.full_name || "—"} <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs capitalize">{d.status}</span></div>
-        <div className="text-xs text-muted-foreground">{d.specialty} · License {d.license_number} · {d.years_experience}y · {fmtAFN(d.consultation_fee)}</div>
+        <div className="font-semibold">{t("doctorTitlePrefix")} {d.profile?.full_name || "—"} <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs capitalize">{translateStatus(d.status, t)}</span></div>
+        <div className="text-xs text-muted-foreground">{translateSpecialty(d.specialty, t)} · {t("license_number")}: {d.license_number} · {d.years_experience}{t("years_short")} · {fmtAFN(d.consultation_fee)}</div>
         <div className="text-xs text-muted-foreground">{d.profile?.email} · {d.profile?.phone}</div>
       </div>
       {onApprove && (<div className="flex gap-2">
-          <Button size="sm" onClick={onApprove}><Check className="mr-1 h-4 w-4"/> Approve</Button>
-          <Button size="sm" variant="outline" onClick={onReject}><X className="mr-1 h-4 w-4"/> Reject</Button>
+          <Button size="sm" onClick={onApprove}><Check className="mr-1 h-4 w-4"/> {t("approve")}</Button>
+          <Button size="sm" variant="outline" onClick={onReject}><X className="mr-1 h-4 w-4"/> {t("reject")}</Button>
         </div>)}
     </CardContent></Card>);
 }

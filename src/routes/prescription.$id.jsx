@@ -6,10 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, FileText, Printer } from "lucide-react";
 import { useEffect } from "react";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/prescription/$id")({
     component: PrescriptionPage,
 });
 function PrescriptionPage() {
+    const { t } = useLanguage();
     const { id } = Route.useParams();
     const { user, loading } = useAuth();
     const navigate = useNavigate();
@@ -29,44 +31,44 @@ function PrescriptionPage() {
         },
     });
     if (isLoading)
-        return <div className="p-12 text-center text-muted-foreground">Loading…</div>;
+        return <div className="p-12 text-center text-muted-foreground">{t("loading_data")}</div>;
     if (!data?.rx)
         return (<div className="mx-auto max-w-2xl p-8 text-center">
       <FileText className="mx-auto h-10 w-10 text-muted-foreground"/>
-      <p className="mt-3 text-muted-foreground">No prescription has been written yet for this appointment.</p>
-      <Button asChild variant="ghost" className="mt-4"><Link to="/">Back</Link></Button>
+      <p className="mt-3 text-muted-foreground">{t("no_prescription_written")}</p>
+      <Button asChild variant="ghost" className="mt-4"><Link to="/">{t("back")}</Link></Button>
     </div>);
     const { rx, appt, doctor, patient } = data;
     return (<div className="min-h-screen bg-secondary/40 py-10">
       <div className="mx-auto max-w-3xl px-4">
         <div className="mb-4 flex items-center justify-between">
           <button onClick={() => history.back()} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4"/> Back
+            <ArrowLeft className="h-4 w-4"/> {t("back")}
           </button>
-          <Button size="sm" variant="outline" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4"/> Print</Button>
+          <Button size="sm" variant="outline" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4"/> {t("print")}</Button>
         </div>
         <Card>
           <CardHeader className="border-b">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Visit Summary & Prescription</CardTitle>
+                <CardTitle>{t("visit_summary_prescription")}</CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">DARMAN · درمان</p>
               </div>
               <div className="text-right text-xs text-muted-foreground">
-                <div>Date: {new Date(rx.created_at).toLocaleDateString()}</div>
-                <div>Visit: {appt.appointment_date}</div>
+                <div>{t("date")}: {new Date(rx.created_at).toLocaleDateString()}</div>
+                <div>{t("visit")}: {appt.appointment_date}</div>
               </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-6 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Block label="Patient" value={patient?.full_name || "—"}/>
-              <Block label="Doctor" value={`Dr. ${doctor?.full_name || "—"}`}/>
+              <Block label={t("patient")} value={patient?.full_name || "—"}/>
+              <Block label={t("doctor")} value={`${t("doctorTitlePrefix")} ${doctor?.full_name || "—"}`}/>
             </div>
-            <Block label="Diagnosis" value={rx.diagnosis}/>
-            <Block label="Prescription / Medicine" value={rx.medicine}/>
-            {rx.instructions && <Block label="Instructions" value={rx.instructions}/>}
-            {rx.follow_up_notes && <Block label="Follow-up notes" value={rx.follow_up_notes}/>}
+            <Block label={t("diagnosis")} value={rx.diagnosis}/>
+            <Block label={t("prescription_medicine")} value={rx.medicine}/>
+            {rx.instructions && <Block label={t("instructions")} value={rx.instructions}/>}
+            {rx.follow_up_notes && <Block label={t("follow_up_notes")} value={rx.follow_up_notes}/>}
           </CardContent>
         </Card>
       </div>

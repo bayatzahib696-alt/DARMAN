@@ -36,3 +36,6 @@ pnpm-debug.log*
 .output/
 .vinxi/
 .nitro/
+
+.vercel
+.env*

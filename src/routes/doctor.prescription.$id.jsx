@@ -11,11 +11,13 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { AlertTriangle, ArrowLeft, HeartPulse } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/doctor/prescription/$id")({
     component: WriteRx,
 });
 const db = supabase;
 function WriteRx() {
+    const { t } = useLanguage();
     const { id } = Route.useParams();
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -81,58 +83,58 @@ function WriteRx() {
         await db.from("appointments").update({ status: "completed" }).eq("id", appt.id);
         await db.from("payments").update({ status: "paid" }).eq("appointment_id", appt.id);
         setSaving(false);
-        toast.success("Prescription submitted. Appointment marked completed.");
+        toast.success(t("prescription_submitted_appointment_completed"));
         navigate({ to: "/doctor" });
     };
-    return (<AppShell requiredRole="doctor" title="" nav={[{ to: "/doctor", label: "Dashboard" }]}>
+    return (<AppShell requiredRole="doctor" title="" nav={[{ to: "/doctor", label: t("dashboard") }]}>
       <div className="mx-auto max-w-2xl">
         <Link to="/doctor" className="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4"/> Back
+          <ArrowLeft className="h-4 w-4"/> {t("back")}
         </Link>
-        <h1 className="mb-1 text-3xl font-bold tracking-tight">Write Prescription</h1>
+        <h1 className="mb-1 text-3xl font-bold tracking-tight">{t("write_prescription")}</h1>
         <p className="mb-6 text-sm text-muted-foreground">
-          Patient: {appt?.patient?.full_name || "—"} · {appt?.appointment_date}
+          {t("patient")}: {appt?.patient?.full_name || "—"} · {appt?.appointment_date}
         </p>
         <Card className="mb-6">
           <CardHeader className="flex flex-row items-start gap-3">
             <AlertTriangle className="mt-1 h-5 w-5 text-warning"/>
             <div>
-              <CardTitle>Patient Allergies and Medical Info</CardTitle>
-              <CardDescription>Review before prescribing medicine.</CardDescription>
+              <CardTitle>{t("patient_allergies_medical_info")}</CardTitle>
+              <CardDescription>{t("review_before_prescribing")}</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
-            <Medical label="Allergies" value={appt?.medical?.allergies} urgent/>
-            <Medical label="Current medications" value={appt?.medical?.current_medications}/>
-            <Medical label="Chronic conditions" value={appt?.medical?.chronic_conditions}/>
-            <Medical label="Medical notes" value={appt?.medical?.medical_notes}/>
+            <Medical label={t("allergies")} value={appt?.medical?.allergies} urgent/>
+            <Medical label={t("current_medications")} value={appt?.medical?.current_medications}/>
+            <Medical label={t("chronic_conditions")} value={appt?.medical?.chronic_conditions}/>
+            <Medical label={t("medical_notes")} value={appt?.medical?.medical_notes}/>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Visit Details</CardTitle>
+            <CardTitle>{t("visit_details")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={submit} className="space-y-4">
               <div className="space-y-1.5">
-                <Label>Diagnosis</Label>
+                <Label>{t("diagnosis")}</Label>
                 <Input required value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)}/>
               </div>
               <div className="space-y-1.5">
-                <Label>Prescription medicine</Label>
-                <Textarea rows={3} required value={medicine} onChange={(e) => setMedicine(e.target.value)} placeholder="e.g. Amoxicillin 500mg — 1 tablet 3x/day for 5 days"/>
+                <Label>{t("prescription_medicine")}</Label>
+                <Textarea rows={3} required value={medicine} onChange={(e) => setMedicine(e.target.value)} placeholder={t("prescription_medicine_placeholder")}/>
               </div>
               <div className="space-y-1.5">
-                <Label>Instructions</Label>
+                <Label>{t("instructions")}</Label>
                 <Textarea rows={2} value={instructions} onChange={(e) => setInstructions(e.target.value)}/>
               </div>
               <div className="space-y-1.5">
-                <Label>Follow-up notes</Label>
+                <Label>{t("follow_up_notes")}</Label>
                 <Textarea rows={2} value={followUp} onChange={(e) => setFollowUp(e.target.value)}/>
               </div>
               <Button type="submit" className="w-full" disabled={saving}>
-                {saving ? "Submitting..." : "Submit prescription"}
+                {saving ? t("submitting") : t("submit_prescription")}
               </Button>
             </form>
           </CardContent>
@@ -141,11 +143,12 @@ function WriteRx() {
     </AppShell>);
 }
 function Medical({ label, value, urgent = false, }) {
+    const { t } = useLanguage();
     return (<div className={`rounded-xl border p-3 ${urgent && value ? "border-warning/40 bg-warning/10" : "bg-background"}`}>
       <div className="mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <HeartPulse className="h-3.5 w-3.5"/> {label}
       </div>
-      <div className="text-sm">{value || "Not added"}</div>
+      <div className="text-sm">{value || t("not_added")}</div>
     </div>);
 }
 

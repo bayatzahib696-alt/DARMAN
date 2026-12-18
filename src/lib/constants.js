@@ -10,6 +10,27 @@ export const SPECIALTIES = [
     "Ophthalmology",
     "ENT",
 ];
+const specialtyTranslationKeys = {
+    "General Practice": "specialtyGeneralPractice",
+    Cardiology: "specialtyCardiology",
+    Pediatrics: "specialtyPediatrics",
+    Dermatology: "specialtyDermatology",
+    Gynecology: "specialtyGynecology",
+    Psychiatry: "specialtyPsychiatry",
+    Orthopedics: "specialtyOrthopedics",
+    "Internal Medicine": "specialtyInternalMedicine",
+    Ophthalmology: "specialtyOphthalmology",
+    ENT: "specialtyEnt",
+};
+export const translateSpecialty = (value, t) => {
+    const key = specialtyTranslationKeys[value];
+    return key ? t(key) : value;
+};
+export const translateStatus = (value, t) => {
+    const key = `status_${value}`;
+    const translated = t(key);
+    return translated === key ? value : translated;
+};
 export const fmtAFN = (n) => {
     if (n == null)
         return "—";

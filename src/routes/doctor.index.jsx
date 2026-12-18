@@ -4,13 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { statusColor } from "@/lib/constants";
+import { statusColor, translateStatus } from "@/lib/constants";
 import { toast } from "sonner";
 import { Video, FileText, Check, X, Calendar, Clock, ListChecks } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/doctor/")({
     component: DoctorDashboard,
 });
 function DoctorDashboard() {
+    const { t } = useLanguage();
     const { user } = useAuth();
     const qc = useQueryClient();
     const { data: doctor } = useQuery({
@@ -43,35 +45,35 @@ function DoctorDashboard() {
         const { error } = await supabase.from("appointments").update({ status }).eq("id", id);
         if (error)
             return toast.error(error.message);
-        toast.success(`Appointment ${status}`);
+        toast.success(`${t("appointment")} ${translateStatus(status, t)}`);
         qc.invalidateQueries({ queryKey: ["doc-appts"] });
     };
     return (<div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Doctor Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("doctor_dashboard")}</h1>
         {doctor?.status === "pending" && (<div className="mt-2 rounded-lg border border-warning/40 bg-warning/10 px-4 py-2 text-sm">
-            â³ Your account is pending admin approval. You won't appear in patient searches until approved.
+            {t("doctor_account_pending_approval")}
           </div>)}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Calendar} label="Today" value={todays.length}/>
-        <StatCard icon={Clock} label="Pending" value={pending.length}/>
-        <StatCard icon={Check} label="Confirmed" value={confirmed.length}/>
-        <StatCard icon={ListChecks} label="Completed" value={completed.length}/>
+        <StatCard icon={Calendar} label={t("today")} value={todays.length}/>
+        <StatCard icon={Clock} label={translateStatus("pending", t)} value={pending.length}/>
+        <StatCard icon={Check} label={translateStatus("confirmed", t)} value={confirmed.length}/>
+        <StatCard icon={ListChecks} label={translateStatus("completed", t)} value={completed.length}/>
       </div>
 
-      <Section title="Pending requests" items={pending} actions={(a) => (<>
-          <Button size="sm" onClick={() => setStatus(a.id, "confirmed")}><Check className="mr-1 h-4 w-4"/> Accept</Button>
-          <Button size="sm" variant="outline" onClick={() => setStatus(a.id, "rejected")}><X className="mr-1 h-4 w-4"/> Reject</Button>
+      <Section title={t("pending_requests")} items={pending} actions={(a) => (<>
+          <Button size="sm" onClick={() => setStatus(a.id, "confirmed")}><Check className="mr-1 h-4 w-4"/> {t("accept")}</Button>
+          <Button size="sm" variant="outline" onClick={() => setStatus(a.id, "rejected")}><X className="mr-1 h-4 w-4"/> {t("reject")}</Button>
         </>)}/>
 
-      <Section title="Confirmed appointments" items={confirmed} actions={(a) => (<>
-          <Button asChild size="sm"><Link to="/video/$id" params={{ id: a.id }}><Video className="mr-1 h-4 w-4"/> Start</Link></Button>
-          <Button asChild size="sm" variant="outline"><Link to="/doctor/prescription/$id" params={{ id: a.id }}><FileText className="mr-1 h-4 w-4"/> Prescribe</Link></Button>
+      <Section title={t("confirmed_appointments")} items={confirmed} actions={(a) => (<>
+          <Button asChild size="sm"><Link to="/video/$id" params={{ id: a.id }}><Video className="mr-1 h-4 w-4"/> {t("start")}</Link></Button>
+          <Button asChild size="sm" variant="outline"><Link to="/doctor/prescription/$id" params={{ id: a.id }}><FileText className="mr-1 h-4 w-4"/> {t("prescribe")}</Link></Button>
         </>)}/>
 
-      <Section title="Completed appointments" items={completed} actions={(a) => (<Button asChild size="sm" variant="outline"><Link to="/prescription/$id" params={{ id: a.id }}><FileText className="mr-1 h-4 w-4"/> Summary</Link></Button>)}/>
+      <Section title={t("completed_appointments")} items={completed} actions={(a) => (<Button asChild size="sm" variant="outline"><Link to="/prescription/$id" params={{ id: a.id }}><FileText className="mr-1 h-4 w-4"/> {t("summary")}</Link></Button>)}/>
     </div>);
 }
 function StatCard({ icon: Icon, label, value }) {
@@ -81,14 +83,15 @@ function StatCard({ icon: Icon, label, value }) {
     </CardContent></Card>);
 }
 function Section({ title, items, actions }) {
+    const { t } = useLanguage();
     return (<Card>
       <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
       <CardContent>
-        {items.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No items.</p> : (<ul className="divide-y">
+        {items.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">{t("no_items")}</p> : (<ul className="divide-y">
             {items.map((a) => (<li key={a.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <div className="font-medium">{a.patient?.full_name || "Patient"}</div>
-                  <div className="text-xs text-muted-foreground">{a.appointment_date} at {a.appointment_time?.toString().slice(0, 5)} · <span className={`rounded px-1.5 ${statusColor[a.status]}`}>{a.status}</span></div>
+                  <div className="font-medium">{a.patient?.full_name || t("patient")}</div>
+                  <div className="text-xs text-muted-foreground">{a.appointment_date} {t("at")} {a.appointment_time?.toString().slice(0, 5)} · <span className={`rounded px-1.5 ${statusColor[a.status]}`}>{translateStatus(a.status, t)}</span></div>
                   {a.symptoms && <div className="mt-1 text-sm line-clamp-1">{a.symptoms}</div>}
                 </div>
                 <div className="flex gap-2">{actions(a)}</div>

@@ -141,3 +141,13 @@
   .darman-search button { width:100%; justify-content:center; }
   .darman-stats { grid-template-columns:1fr 1fr; }
 }
+
+[dir="rtl"] .darman-search { padding:.5rem 1rem .5rem .55rem; }
+[dir="rtl"] .darman-step-number { left:1.2rem; right:auto; }
+[dir="rtl"] .darman-dashboard th,
+[dir="rtl"] .darman-dashboard td { text-align:right; }
+[dir="rtl"] [role="dialog"] > button.absolute.right-4 { left:1rem; right:auto; }
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="date"] { direction:ltr; text-align:left; }

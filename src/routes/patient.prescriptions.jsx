@@ -5,10 +5,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/patient/prescriptions")({
     component: PatientPrescriptions,
 });
 function PatientPrescriptions() {
+    const { t } = useLanguage();
     const { user } = useAuth();
     const { data: items } = useQuery({
         queryKey: ["patient-rx", user?.id],
@@ -29,20 +31,20 @@ function PatientPrescriptions() {
     });
     return (<div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">My Prescriptions</h1>
-        <p className="text-muted-foreground">All visit summaries and prescriptions.</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t("my_prescriptions")}</h1>
+        <p className="text-muted-foreground">{t("visit_summaries_prescriptions_description")}</p>
       </div>
       {!items?.length ? (<div className="rounded-xl border border-dashed p-12 text-center">
           <FileText className="mx-auto h-10 w-10 text-muted-foreground"/>
-          <p className="mt-3 text-muted-foreground">No prescriptions yet.</p>
+          <p className="mt-3 text-muted-foreground">{t("no_prescriptions_yet")}</p>
         </div>) : (<div className="grid gap-3 sm:grid-cols-2">
           {items.map((r) => (<Card key={r.id}>
               <CardContent className="p-5">
                 <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</div>
-                <div className="mt-1 font-semibold">Dr. {r.doctor_profile?.full_name || "—"}</div>
-                <div className="mt-2 text-sm"><span className="font-medium">Diagnosis:</span> {r.diagnosis}</div>
+                <div className="mt-1 font-semibold">{t("doctorTitlePrefix")} {r.doctor_profile?.full_name || "—"}</div>
+                <div className="mt-2 text-sm"><span className="font-medium">{t("diagnosis")}:</span> {r.diagnosis}</div>
                 <Button asChild variant="outline" size="sm" className="mt-4">
-                  <Link to="/prescription/$id" params={{ id: r.appointment_id }}>View full summary</Link>
+                  <Link to="/prescription/$id" params={{ id: r.appointment_id }}>{t("view_full_summary")}</Link>
                 </Button>
               </CardContent>
             </Card>))}

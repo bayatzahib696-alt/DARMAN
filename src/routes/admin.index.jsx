@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Stethoscope, Clock, Calendar, Wallet, Newspaper, Star, Send } from "lucide-react";
-import { fmtAFN, statusColor } from "@/lib/constants";
+import { fmtAFN, statusColor, translateStatus } from "@/lib/constants";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/admin/")({ component: AdminDash });
 function AdminDash() {
+    const { t } = useLanguage();
     const { data } = useQuery({
         queryKey: ["admin-stats"],
         queryFn: async () => {
@@ -52,34 +54,34 @@ function AdminDash() {
         },
     });
     return (<div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t("admin_dashboard")}</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={Users} label="Patients" value={data?.patients ?? 0}/>
-        <Stat icon={Stethoscope} label="Approved Doctors" value={data?.doctors ?? 0}/>
-        <Stat icon={Clock} label="Pending Doctors" value={data?.pending ?? 0}/>
-        <Stat icon={Calendar} label="Appointments" value={data?.appts ?? 0}/>
-        <Stat icon={Wallet} label="Revenue" value={fmtAFN(data?.paid ?? 0)}/>
-        <Stat icon={Newspaper} label="Doctor Posts" value={data?.posts ?? 0}/>
-        <Stat icon={Star} label="Reviews" value={data?.reviews ?? 0}/>
-        <Stat icon={Send} label="Open Care Requests" value={data?.requests ?? 0}/>
+        <Stat icon={Users} label={t("patients")} value={data?.patients ?? 0}/>
+        <Stat icon={Stethoscope} label={t("approved_doctors")} value={data?.doctors ?? 0}/>
+        <Stat icon={Clock} label={t("pending_doctors")} value={data?.pending ?? 0}/>
+        <Stat icon={Calendar} label={t("appointments")} value={data?.appts ?? 0}/>
+        <Stat icon={Wallet} label={t("revenue")} value={fmtAFN(data?.paid ?? 0)}/>
+        <Stat icon={Newspaper} label={t("doctor_posts")} value={data?.posts ?? 0}/>
+        <Stat icon={Star} label={t("reviews")} value={data?.reviews ?? 0}/>
+        <Stat icon={Send} label={t("open_care_requests")} value={data?.requests ?? 0}/>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Recent Appointments</CardTitle>
+          <CardTitle>{t("recent_appointments")}</CardTitle>
         </CardHeader>
         <CardContent>
-          {!data?.recent?.length ? (<p className="py-6 text-center text-sm text-muted-foreground">No appointments yet.</p>) : (<ul className="divide-y">
+          {!data?.recent?.length ? (<p className="py-6 text-center text-sm text-muted-foreground">{t("no_appointments_yet")}</p>) : (<ul className="divide-y">
               {data.recent.map((a) => (<li key={a.id} className="flex items-center justify-between py-3 text-sm">
                   <div>
                     <div className="font-medium">
-                      {a.patient?.full_name || "—"} → Dr. {a.doctor?.full_name || "—"}
+                      {a.patient?.full_name || "—"} → {t("doctorTitlePrefix")} {a.doctor?.full_name || "—"}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {a.appointment_date} {a.appointment_time?.toString().slice(0, 5)}
                     </div>
                   </div>
                   <span className={`rounded-full border px-2 py-0.5 text-xs capitalize ${statusColor[a.status]}`}>
-                    {a.status}
+                    {translateStatus(a.status, t)}
                   </span>
                 </li>))}
             </ul>)}

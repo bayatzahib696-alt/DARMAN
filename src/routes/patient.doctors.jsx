@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { SPECIALTIES, fmtAFN } from "@/lib/constants";
+import { SPECIALTIES, fmtAFN, translateSpecialty, translateStatus } from "@/lib/constants";
 import { Search, Stethoscope, Star, Languages, MapPin } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/patient/doctors")({
     component: PatientDoctorsRoute,
 });
@@ -23,6 +24,7 @@ function PatientDoctorsRoute() {
     return <FindDoctor />;
 }
 function FindDoctor() {
+    const { t } = useLanguage();
     const [q, setQ] = useState(() => {
         const query = new URLSearchParams(window.location.search).get("q");
         return query ?? "";
@@ -96,20 +98,19 @@ function FindDoctor() {
     });
     if (isLoading) {
         return (<div className="py-12 text-center text-muted-foreground">
-        Loading doctors...
+        {t("loading_doctors")}
       </div>);
     }
     if (error) {
         return (<div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center text-destructive">
-        We could not load the doctor directory right now. Please try again shortly.
+        {t("doctor_directory_load_error")}
       </div>);
     }
     return (<div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Find a Doctor</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("find_a_doctor")}</h1>
         <p className="text-muted-foreground">
-          Browse verified doctors, compare profiles, ratings, languages, and
-          availability.
+          {t("doctor_directory_description")}
         </p>
       </div>
 
@@ -117,38 +118,38 @@ function FindDoctor() {
         <CardContent className="grid gap-3 pt-6 md:grid-cols-4">
           <div className="relative md:col-span-2">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
-            <Input placeholder="Search by doctor name or specialty..." value={q} onChange={(e) => setQ(e.target.value)} className="pl-9"/>
+            <Input placeholder={t("doctor_search_placeholder")} value={q} onChange={(e) => setQ(e.target.value)} className="pl-9"/>
           </div>
 
           <Select value={spec} onValueChange={setSpec}>
             <SelectTrigger>
-              <SelectValue placeholder="Specialty"/>
+              <SelectValue placeholder={t("specialty")}/>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All specialties</SelectItem>
+              <SelectItem value="all">{t("all_specialties")}</SelectItem>
               {SPECIALTIES.map((s) => (<SelectItem key={s} value={s}>
-                  {s}
+                  {translateSpecialty(s, t)}
                 </SelectItem>))}
             </SelectContent>
           </Select>
 
           <Select value={online} onValueChange={setOnline}>
             <SelectTrigger>
-              <SelectValue placeholder="Status"/>
+              <SelectValue placeholder={t("status")}/>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Online or offline</SelectItem>
-              <SelectItem value="online">Online now</SelectItem>
-              <SelectItem value="offline">Offline</SelectItem>
+              <SelectItem value="all">{t("online_or_offline")}</SelectItem>
+              <SelectItem value="online">{t("online_now")}</SelectItem>
+              <SelectItem value="offline">{translateStatus("offline", t)}</SelectItem>
             </SelectContent>
           </Select>
 
           <Select value={city} onValueChange={setCity}>
             <SelectTrigger>
-              <SelectValue placeholder="City"/>
+              <SelectValue placeholder={t("city")}/>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All cities</SelectItem>
+              <SelectItem value="all">{t("all_cities")}</SelectItem>
               {cities.map((c) => (<SelectItem key={c} value={c}>
                   {c}
                 </SelectItem>))}
@@ -160,29 +161,29 @@ function FindDoctor() {
       {filtered.length === 0 ? (<div className="rounded-xl border border-dashed p-12 text-center">
           <Stethoscope className="mx-auto h-10 w-10 text-muted-foreground"/>
           <p className="mt-3 text-muted-foreground">
-            No doctors match your search.
+            {t("no_doctors_match")}
           </p>
         </div>) : (<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((d) => {
                 const doctorProfileId = String(d.id || d.user_id);
                 const bannerUrl = d.banner_url || d.banner_image_url;
-                const doctorName = d.profile?.full_name || "Doctor";
+                const doctorName = d.profile?.full_name || t("doctor");
                 return (<Card key={doctorProfileId} className="overflow-hidden transition-shadow hover:shadow-md">
                 <div className="h-20 bg-gradient-to-r from-primary to-accent">
-                  {bannerUrl && (<img src={bannerUrl} alt="Doctor banner" className="h-full w-full object-cover"/>)}
+                  {bannerUrl && (<img src={bannerUrl} alt={t("doctor_banner")} className="h-full w-full object-cover"/>)}
                 </div>
 
                 <CardContent className="p-5 pt-0">
                   <div className="-mt-8 flex items-start justify-between gap-3">
                     <div className="flex items-end gap-3">
                       <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-2xl border-4 border-background gradient-medical text-lg font-bold text-primary-foreground">
-                        {d.profile_photo_url ? (<img src={d.profile_photo_url} alt="Doctor" className="h-full w-full object-cover"/>) : (doctorName.charAt(0))}
+                        {d.profile_photo_url ? (<img src={d.profile_photo_url} alt={t("doctor_photo")} className="h-full w-full object-cover"/>) : (doctorName.charAt(0))}
                       </div>
 
                       <div className="pb-1">
-                        <div className="font-semibold">Dr. {doctorName}</div>
+                        <div className="font-semibold">{t("doctorTitlePrefix")} {doctorName}</div>
                         <div className="text-xs text-muted-foreground">
-                          {d.specialty}
+                          {translateSpecialty(d.specialty, t)}
                         </div>
                       </div>
                     </div>
@@ -190,22 +191,22 @@ function FindDoctor() {
                     <span className={`mt-8 rounded-full px-2 py-0.5 text-xs font-medium ${d.is_online
                         ? "bg-success/15 text-success"
                         : "bg-muted text-muted-foreground"}`}>
-                      {d.is_online ? "Online" : "Offline"}
+                      {translateStatus(d.is_online ? "online" : "offline", t)}
                     </span>
                   </div>
 
                   <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                    <Info label="Experience" value={`${d.years_experience || 0} yrs`}/>
+                    <Info label={t("experience")} value={`${d.years_experience || 0} ${t("years_short")}`}/>
 
-                    <Info label="Fee" value={fmtAFN(d.consultation_fee || 0)}/>
+                    <Info label={t("fee")} value={fmtAFN(d.consultation_fee || 0)}/>
 
-                    <Info icon={Star} label="Rating" value={d.average_rating
+                    <Info icon={Star} label={t("rating")} value={d.average_rating
                         ? `${d.average_rating.toFixed(1)} (${d.review_count})`
-                        : "New"}/>
+                        : t("new")}/>
 
-                    <Info icon={Languages} label="Languages" value={Array.isArray(d.languages)
+                    <Info icon={Languages} label={t("languages")} value={Array.isArray(d.languages)
                         ? d.languages.join(", ")
-                        : d.languages || "Dari"}/>
+                        : d.languages || t("dari")}/>
                   </div>
 
                   {d.city && (<div className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
@@ -216,7 +217,7 @@ function FindDoctor() {
                   <Button type="button" className="mt-4 w-full" onClick={() => {
                         window.location.href = `/patient/doctors/${doctorProfileId}`;
                     }}>
-                    View Profile
+                    {t("view_profile")}
                   </Button>
                 </CardContent>
               </Card>);

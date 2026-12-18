@@ -10,12 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { toast } from "sonner";
-import { fmtAFN } from "@/lib/constants";
+import { fmtAFN, translateSpecialty, translateStatus } from "@/lib/constants";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/patient/book/$doctorId")({
     component: BookAppointment,
 });
 const SLOTS = ["09:00", "10:00", "10:30", "11:00", "12:00", "14:00", "14:30", "15:00", "16:00", "17:00"];
 function BookAppointment() {
+    const { t } = useLanguage();
     const { doctorId } = Route.useParams();
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -64,27 +66,27 @@ function BookAppointment() {
             payment_method: "cash",
         });
         setLoading(false);
-        toast.success("Appointment requested! Status: Pending");
+        toast.success(`${t("appointment_requested")} ${t("status")}: ${translateStatus("pending", t)}`);
         navigate({ to: "/patient/appointments" });
     };
     return (<div className="mx-auto max-w-2xl">
-      <h1 className="mb-1 text-3xl font-bold tracking-tight">Book Appointment</h1>
-      <p className="mb-6 text-muted-foreground">Submit your request — the doctor will confirm shortly.</p>
+      <h1 className="mb-1 text-3xl font-bold tracking-tight">{t("book_appointment")}</h1>
+      <p className="mb-6 text-muted-foreground">{t("appointment_request_description")}</p>
 
       <Card>
         <CardHeader>
-          <CardTitle>{doctor ? `Dr. ${doctor.profile?.full_name} • ${doctor.specialty}` : "Loading..."}</CardTitle>
-          {doctor && <p className="text-sm text-muted-foreground">Fee: {fmtAFN(doctor.consultation_fee)}</p>}
+          <CardTitle>{doctor ? `${t("doctorTitlePrefix")} ${doctor.profile?.full_name} • ${translateSpecialty(doctor.specialty, t)}` : t("loading_data")}</CardTitle>
+          {doctor && <p className="text-sm text-muted-foreground">{t("fee")}: {fmtAFN(doctor.consultation_fee)}</p>}
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Date</Label>
+                <Label>{t("date")}</Label>
                 <Input type="date" required value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)}/>
               </div>
               <div className="space-y-1.5">
-                <Label>Time</Label>
+                <Label>{t("time")}</Label>
                 <Select value={time} onValueChange={setTime}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -94,11 +96,11 @@ function BookAppointment() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Reason for visit / symptoms</Label>
-              <Textarea rows={4} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} placeholder="Describe what you'd like to discuss..."/>
+              <Label>{t("reason_visit_symptoms")}</Label>
+              <Textarea rows={4} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} placeholder={t("visit_symptoms_placeholder")}/>
             </div>
             <Button type="submit" className="w-full" disabled={loading || !doctor}>
-              {loading ? "Submitting..." : "Submit Appointment Request"}
+              {loading ? t("submitting") : t("submit_appointment_request")}
             </Button>
           </form>
         </CardContent>
