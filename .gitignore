@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+dist-ssr/
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Vercel local project link
+.vercel/
+
+# Supabase CLI local state
+supabase/.temp/
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# generated framework state
+.tanstack/
+.output/
+.vinxi/
+.nitro/
